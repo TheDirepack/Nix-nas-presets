@@ -1,0 +1,68 @@
+format: 1
+id: home-assistant
+name: Home Assistant
+description: Home automation
+category: Home
+files:
+  files/home-assistant-config/automations.yaml: |
+    # Written by Home Assistant.
+  files/home-assistant-config/configuration.yaml: |
+    # The integrations that Home Assistant enables by itself. Do not remove this.
+    default_config:
+
+    frontend:
+      themes: !include_dir_merge_named themes
+
+    automation: !include automations.yaml
+    script: !include scripts.yaml
+    scene: !include scenes.yaml
+
+    # Caddy of the NAS passes the browser on.
+    http:
+      use_x_forwarded_for: true
+      trusted_proxies: [127.0.0.1]
+  files/home-assistant-config/scenes.yaml: |
+    # Written by Home Assistant.
+  files/home-assistant-config/scripts.yaml: |
+    # Written by Home Assistant.
+  files/home-assistant-config/themes/README.md: |
+    # Put themes into this folder.
+  service.yaml: |
+    # Preset home-assistant. This copy is yours: a newer preset never changes it.
+    schemaVersion: 3
+    storageResources:
+      home-assistant-config:
+        path: /tank/apps/home-assistant/config
+        dataset: tank/nas/apps/home-assistant/config
+        stateClass: authoritative
+        capabilities: [read, write]
+        backup: {enabled: true, consistency: zfs-snapshot}
+    services:
+      home-assistant:
+        name: Home Assistant
+        description: Home automation
+        workload: {kind: daemon}
+        runtime:
+          type: oci
+          image: ghcr.io/home-assistant/home-assistant:2026.12.3@sha256:fa89e5dd48140095bf5294949a4c8fdf5fd1bcf25bd2ef5b94638a68a140bbae
+        # It finds devices by the messages that they send to the whole network, and
+        # those do not reach a container with a network of its own.
+        network: {mode: host}
+        storage:
+          - {resource: home-assistant-config, mountPath: /config, access: write}
+        readiness:
+          timeoutSeconds: 150
+          probes: [{type: http, url: "http://127.0.0.1:8123/manifest.json"}]
+        routes:
+          web:
+            target: {type: http, port: 8123}
+            exposure: {type: hostname, hostnames: [home-assistant.local]}
+            # The apps cannot pass a sign-in in front of the page.
+            auth: {mode: upstream}
+            portal: {visible: true, title: Home Assistant, category: Home, icon: home}
+after: |
+  Open Home Assistant now and create the first account. Until then, anyone in
+  your network can do that and becomes the owner of Home Assistant.
+
+  Home Assistant has accounts of its own; create one for each person there. It
+  runs on the network of the NAS, so that it finds the devices in your home.

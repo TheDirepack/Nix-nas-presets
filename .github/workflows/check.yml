@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # A change of Nix-nas can break a preset that nobody touched.
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  presets:
+    name: Presets work with Nix-nas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: TheDirepack/Nix-nas
+          path: nix-nas
+          persist-credentials: false
+      - name: The list matches the presets
+        run: python3 index.py --check
+      - name: Install Podman's unit generator
+        run: command -v podman || sudo apt-get install --yes --no-install-recommends podman
+      - name: All presets compile together
+        run: NAS_V2_TEST_PRESETS="$GITHUB_WORKSPACE/presets" go -C nix-nas/go test ./cmd/nas-v2 -run TestPresetsApplyTogether -v
