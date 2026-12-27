@@ -27,7 +27,11 @@ jobs:
           persist-credentials: false
       - name: The list matches the presets
         run: python3 index.py --check
-      - name: Install Podman's unit generator
-        run: command -v podman || sudo apt-get install --yes --no-install-recommends podman
+      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      # The Podman of Ubuntu is older than the one of the NAS and refuses its units.
+      - name: Take Podman from the NAS
+        run: |
+          podman="$(nix build --inputs-from ./nix-nas 'nixpkgs#podman.out' --no-link --print-out-paths)"
+          echo "NAS_V2_QUADLET_GENERATOR_BIN=$podman/lib/systemd/system-generators/podman-system-generator" >>"$GITHUB_ENV"
       - name: All presets compile together
         run: NAS_V2_TEST_PRESETS="$GITHUB_WORKSPACE/presets" go -C nix-nas/go test ./cmd/nas-v2 -run TestPresetsApplyTogether -v
