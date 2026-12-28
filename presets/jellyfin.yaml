@@ -13,7 +13,7 @@ files:
         dataset: tank/nas/apps/jellyfin/config
         stateClass: authoritative
         capabilities: [read, write]
-        backup: {enabled: true, consistency: zfs-snapshot}
+        backup: {enabled: true, consistency: snapshot}
       jellyfin-cache:
         path: /tank/apps/jellyfin/cache
         stateClass: cache

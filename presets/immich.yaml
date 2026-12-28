@@ -69,13 +69,13 @@ files:
         dataset: tank/nas/apps/immich/library
         stateClass: authoritative
         capabilities: [read, write]
-        backup: {enabled: true, consistency: zfs-snapshot}
+        backup: {enabled: true, consistency: snapshot}
       immich-database:
         path: /tank/apps/immich/database
         dataset: tank/nas/apps/immich/database
         stateClass: authoritative
         capabilities: [read, write]
-        backup: {enabled: true, consistency: zfs-snapshot}
+        backup: {enabled: true, consistency: snapshot}
       immich-cache:
         path: /tank/apps/immich/cache
         stateClass: cache
