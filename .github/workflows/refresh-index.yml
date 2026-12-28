@@ -1,0 +1,44 @@
+# Renovate updates container images in presets/*.yaml but does not rewrite
+# index.json. This refreshes index.json on Renovate branches and restarts checks.
+name: Refresh preset index
+
+on:
+  push:
+    branches: ["renovate/**"]
+    paths:
+      - presets/**
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  index:
+    name: Refresh preset index
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Refresh index.json
+        run: python3 index.py
+      - name: Push updated index and restart checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if git diff --quiet; then
+            echo "index.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --all --message "Refresh index.json for updated presets"
+          git push origin "HEAD:$BRANCH"
+          gh run list --workflow check.yml --commit "$GITHUB_SHA" --json databaseId --jq '.[].databaseId' |
+            while read -r run; do gh run cancel "$run" || true; done
+          gh workflow run check.yml --ref "$BRANCH"
