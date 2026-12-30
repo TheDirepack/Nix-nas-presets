@@ -66,4 +66,4 @@ Try the file on a NAS with `sudo nas-preset install ./presets/<id>.yaml`, sign i
 
 The checks of a pull request compile all presets together with the present version of Nix-nas and check their units with the real tools. They refuse an image without a digest and a preset without a readiness check. The list has to match the files.
 
-License: GPL-2.0, like Nix-nas.
+License: GPL-2.0-or-later, like Nix-nas.
