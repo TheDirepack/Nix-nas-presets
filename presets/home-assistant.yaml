@@ -60,9 +60,26 @@ files:
             # The apps cannot pass a sign-in in front of the page.
             auth: {mode: upstream}
             portal: {visible: true, title: Home Assistant, category: Home, icon: home}
+setup:
+  user: nas-admin
+  requests:
+    - method: POST
+      path: /api/onboarding/users
+      json: {client_id: "https://home-assistant.local/", name: Administrator, username: "@USER@", password: "@PASSWORD@", language: en}
+      keep: {code: auth_code}
+    - method: POST
+      path: /auth/token
+      form: {grant_type: authorization_code, code: "@code@", client_id: "https://home-assistant.local/"}
+      keep: {token: access_token}
+    # The page asks for the place of the home, the integrations and the rest later.
+    - {method: POST, path: /api/onboarding/core_config, headers: {Authorization: "Bearer @token@"}}
+    - {method: POST, path: /api/onboarding/analytics, headers: {Authorization: "Bearer @token@"}}
+    - method: POST
+      path: /api/onboarding/integration
+      headers: {Authorization: "Bearer @token@"}
+      json: {client_id: "https://home-assistant.local/", redirect_uri: "https://home-assistant.local/?auth_callback=1"}
 after: |
-  Open Home Assistant now and create the first account. Until then, anyone in
-  your network can do that and becomes the owner of Home Assistant.
+  Set the place of your home and its units under Settings > System > General.
 
   Home Assistant has accounts of its own; create one for each person there. It
   runs on the network of the NAS, so that it finds the devices in your home.

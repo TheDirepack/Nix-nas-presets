@@ -55,10 +55,22 @@ files:
         # them without encryption, at http://<name of the NAS>:8096.
         # listeners:
         #   television: {protocol: tcp, exposure: {port: 8096}, targetPort: 8096}
+setup:
+  user: nas-admin
+  requests:
+    - method: POST
+      path: /Startup/Configuration
+      json: {ServerName: Jellyfin, UICulture: en-US, MetadataCountryCode: US, PreferredMetadataLanguage: en}
+    # Jellyfin makes the account that the next request changes when this one arrives.
+    - path: /Startup/User
+    - {method: POST, path: /Startup/User, json: {Name: "@USER@", Password: "@PASSWORD@"}}
+    - {method: POST, path: /Startup/RemoteAccess, json: {EnableRemoteAccess: true, EnableAutomaticPortMapping: false}}
+    - {method: POST, path: /Startup/Complete}
+    - method: POST
+      path: /Users/AuthenticateByName
+      headers: {Authorization: 'MediaBrowser Client="NAS", Device="NAS", DeviceId="nas-preset", Version="1"'}
+      json: {Username: "@USER@", Pw: "@PASSWORD@"}
 after: |
-  Open Jellyfin now and create the first account. Until then, anyone in your
-  network can do that and becomes the administrator of Jellyfin.
-
   Put your films and music into the folder "media" of the shares, and add
   /media as a library in Jellyfin. Jellyfin has accounts of its own; create one
   for each person there.

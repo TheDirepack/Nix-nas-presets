@@ -6,21 +6,21 @@
       "name": "Home Assistant",
       "description": "Home automation",
       "category": "Home",
-      "sha256": "b4457b08b163073519e160f7803bcdc499adabd24ded2f3e2be8f494736828c9"
+      "sha256": "0882b80f8efaa1a41624e37f11d01fd4d3940af3a9a54c32628db2452ccb5b9f"
     },
     {
       "id": "immich",
       "name": "Immich",
       "description": "Photos and videos, with apps for phones",
       "category": "Media",
-      "sha256": "ec0698cb1acd2337e547c934e6deffe8679fd2f6fae0d03d972779f8f3289ba7"
+      "sha256": "51acd4cfd79e0d9fc1d835d0c3577cd9a1c9d144d530ef88b787640ad151d7e0"
     },
     {
       "id": "jellyfin",
       "name": "Jellyfin",
       "description": "Films, series and music from the shares",
       "category": "Media",
-      "sha256": "17eb303ebf1334834f4d4cba16abe9d561d6036ee2d7d54d23ffdb0f4e2afddf"
+      "sha256": "287176cd593463573cf365fd5d62da5ba5d8672f7c1f74f6149830ac565a955a"
     }
   ]
 }
