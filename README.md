@@ -27,6 +27,11 @@ files:
   service.yaml: |        # the document of the application, with one service named like the id
   compose.yaml: |        # the containers, for an application with more than one
   files/<resource>/<path>: |   # the first files of a storage resource, written only while it is empty
+setup:                   # creates the first administrator, if the application asks for one
+  user: nas-admin
+  requests:              # sent in this order to the application after its first start; each must succeed
+    - {method: POST, path: /setup, json: {name: "@USER@", password: "@PASSWORD@"}}
+    - {method: POST, path: /login, json: {name: "@USER@", password: "@PASSWORD@"}, keep: {token: access_token}}
 after: |                 # what only the administrator can do next, if anything
 ```
 
@@ -41,6 +46,8 @@ after: |                 # what only the administrator can do next, if anything
    - an application that only a browser uses: `auth: {mode: identity}` on a path;
    - an application with its own OpenID Connect, above all one with a phone app: the block `identity` and `mode: upstream`;
    - an application with neither: say in `after` who can open it.
+
+   If the first visitor becomes the administrator, add `setup`. End it with a request that signs in, which proves that the account belongs to the NAS. A request has `path` and, if needed, `method`, `headers`, `json` or `form`, and `keep`, which stores a field of the answer: `keep: {token: access_token}` replaces `@token@` in later requests. `setup.route` names the route if there is more than one.
 6. Use a path if the application supports one, otherwise the name `<id>.local`.
 7. Write each value that the application needs and nobody must know as `@SECRET@` in `compose.yaml`.
 

@@ -117,9 +117,13 @@ files:
             exposure: {type: hostname, hostnames: [immich.local]}
             auth: {mode: upstream}
             portal: {visible: true, title: Immich, category: Media, icon: image}
+setup:
+  # Immich names its accounts by an address. Nobody gets mail there.
+  user: nas-admin@nas.invalid
+  requests:
+    - {method: POST, path: /api/auth/admin-sign-up, json: {email: "@USER@", name: Administrator, password: "@PASSWORD@"}}
+    - {method: POST, path: /api/auth/login, json: {email: "@USER@", password: "@PASSWORD@"}, keep: {token: accessToken}}
+    - {method: POST, path: /api/system-metadata/admin-onboarding, headers: {Authorization: "Bearer @token@"}, json: {isOnboarded: true}}
 after: |
-  Open Immich now and create the first account. Until then, anyone in your
-  network can do that and becomes the administrator of Immich.
-
-  Everyone else signs in with "Sign in with the NAS". Add them to the group
+  Use the administrator only for the settings of Immich. Everyone signs in with "Sign in with the NAS". Add them to the group
   application.immich.access in Authentik first.
